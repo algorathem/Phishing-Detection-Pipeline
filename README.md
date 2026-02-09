@@ -175,19 +175,13 @@ The following table summarizes the performance of the four models trained in the
 
 To ensure the model is suitable for a real-time browser extension, the following metrics were used to determine reliability:
 
-    F1-Score: The harmonic mean of Precision and Recall. In phishing detection, this is our primary metric because it balances the cost of "False Alarms" (Legit Blocked) against "Missed Threats" (Phishing Caught).
-
-    AUC-ROC (Separation Power): Measures the model's ability to distinguish between classes. A score near 0.90 indicates that the model has a 90% chance of correctly distinguishing a phishing site from a legitimate one regardless of the decision threshold.
-
-    Average Precision (Avg Precision): Summarizes the Precision-Recall curve. This is especially useful for cybersecurity contexts as it shows how well the model handles the positive class (phishing) specifically.
-
-    3-Fold CV F1: Cross-Validation ensures that the model's performance is stable across different subsets of the data and not a result of "overfitting" to a specific training sample.
-
-    Confusion Matrix: Provides the raw count of errors.
-
-        False Positives (FP): Legitimate sites incorrectly blocked (User friction).
-
-        False Negatives (FN): Phishing sites that bypassed the filter (Security risk).
+* F1-Score: The harmonic mean of Precision and Recall. In phishing detection, this is our primary metric because it balances the cost of "False Alarms" (Legit Blocked) against "Missed Threats" (Phishing Caught).
+* AUC-ROC (Separation Power): Measures the model's ability to distinguish between classes. A score near 0.90 indicates that the model has a 90% chance of correctly distinguishing a phishing site from a legitimate one regardless of the decision threshold.
+* Average Precision (Avg Precision): Summarizes the Precision-Recall curve. This is especially useful for cybersecurity contexts as it shows how well the model handles the positive class (phishing) specifically.
+* 3-Fold CV F1: Cross-Validation ensures that the model's performance is stable across different subsets of the data and not a result of "overfitting" to a specific training sample.
+* Confusion Matrix: Provides the raw count of errors.
+- False Positives (FP): Legitimate sites incorrectly blocked (User friction).
+- False Negatives (FN): Phishing sites that bypassed the filter (Security risk).
 
 2. Key Findings & Model Selection
 
