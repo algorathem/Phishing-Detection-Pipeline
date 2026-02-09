@@ -185,29 +185,22 @@ While performance metrics are critical, the following engineering factors must b
 1. Final Model Choice: RandomForest
 
 Despite the high speed of LightGBM, RandomForest is the recommended choice for initial deployment.
-
-    Outlier Resilience: Our EDA identified significant outliers in script length. Random Forest's bagging approach is inherently more robust to these anomalies than gradient boosting, which may over-fit to extreme "long line" values.
-
-    Stability: It achieved the highest F1-Score (0.8626) and the most consistent cross-validation results. In security, catching the threat accurately is the primary requirement.
+Our EDA identified significant outliers in script length. Random Forest's bagging approach is inherently more robust to these anomalies than gradient boosting, which may over-fit to extreme "long line" values.
+It achieved the highest F1-Score (0.8626) and the most consistent cross-validation results. In security, catching the threat accurately is the primary requirement.
 
 2. Real-Time Inference Latency
 
 A browser extension must not perceptibly delay page load times.
-
-    Computational Efficiency: Since the model only utilizes 12 features, the inference time for a single site remains in the millisecond range.
-
-    Resource Footprint: The serialized .joblib model is small enough to be bundled within a browser extension without significantly increasing the memory overhead of the host browser.
+Since the model only utilizes 12 features, the inference time for a single site remains in the millisecond range.
+The serialized .joblib model is small enough to be bundled within a browser extension without significantly increasing the memory overhead of the host browser.
 
 3. Model Explainability (XAI)
 
 To maintain user trust, the extension should ideally explain why a site was blocked.
-
-    Feature Importance: Our pipeline tracks which features (e.g., ObfuscationIndex or NoOfExternalRef) contributed most to a block. This transparency helps technical users understand the risk profile of a flagged URL.
+Our pipeline tracks which features (e.g., ObfuscationIndex or NoOfExternalRef) contributed most to a block. This transparency helps technical users understand the risk profile of a flagged URL.
 
 4. Concept Drift & Retraining
 
 Phishing tactics evolve rapidly.
-
-    Monitoring: The pipeline is designed to be retrained as new labeled data becomes available via the phishing.db.
-
-    Feedback Loop: Future versions could include a "Report False Positive" button to collect new samples, which would be fed back into the Step 1: Data Ingestion phase to improve future model versions.
+The pipeline is designed to be retrained as new labeled data becomes available via the phishing.db.
+Future versions could include a "Report False Positive" button to collect new samples, which would be fed back into the Step 1: Data Ingestion phase to improve future model versions.
