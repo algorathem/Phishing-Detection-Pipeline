@@ -171,14 +171,10 @@ The pipeline evaluates four distinct algorithms to identify the most robust clas
 1. Metric Explanation
 
 For a cybersecurity tool, standard "Accuracy" is insufficient. The following metrics were prioritized to ensure the model is fit for purpose:
-
-    F1-Score (Primary Metric): This is the harmonic mean of Precision and Recall. In a browser extension context, we must balance the cost of a False Positive (blocking a legitimate site and causing user friction) against a False Negative (allowing a phishing site to steal credentials).
-
-    AUC-ROC: Measures the model's "Separation Power." A score of ~0.90 for the ensemble models indicates an excellent ability to distinguish between classes regardless of the probability threshold.
-
-    Average Precision (AP): This summarizes the Precision-Recall curve. Given that phishing datasets are often imbalanced, AP provides a better view of how the model performs on the "Positive" (Malicious) class specifically.
-
-    3-Fold CV F1: Cross-Validation was used to confirm that the model generalizes well across different subsets of the data and is not merely "memorizing" the training set.
+- F1-Score (Primary Metric): This is the harmonic mean of Precision and Recall. In a browser extension context, we must balance the cost of a False Positive (blocking a legitimate site and causing user friction) against a False Negative (allowing a phishing site to steal credentials).
+- AUC-ROC: Measures the model's "Separation Power." A score of ~0.90 for the ensemble models indicates an excellent ability to distinguish between classes regardless of the probability threshold.
+- Average Precision (AP): This summarizes the Precision-Recall curve. Given that phishing datasets are often imbalanced, AP provides a better view of how the model performs on the "Positive" (Malicious) class specifically.
+- 3-Fold CV F1: Cross-Validation was used to confirm that the model generalizes well across different subsets of the data and is not merely "memorizing" the training set.
 
 2. Model Performance Analysis
 
