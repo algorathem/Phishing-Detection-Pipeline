@@ -162,11 +162,12 @@ AUC-ROC ensures the model maintains strong "Separation Power" even if the thresh
 
 ## h. Evaluation of the models developed. Any metrics used in the evaluation should also be explained. 
 The pipeline evaluates four distinct algorithms to identify the most robust classifier. All models were tested on a held-out 20% stratified split to ensure performance reflects the real-world distribution of phishing vs. legitimate sites.
-Model	Accuracy	F1-Score	AUC-ROC	Avg Precision	CV F1 (3-Fold)
-RandomForest	0.8529	0.8626	0.8994	0.8827	0.8566
-LightGBM	0.8486	0.8592	0.9005	0.8858	0.8555
-XGBoost	0.8457	0.8559	0.8947	0.8777	0.8552
-Logistic Regression	0.7514	0.7748	0.7919	0.8085	0.7778
+| Model | Accuracy | F1-Score | AUC-ROC | Avg Precision | CV F1 (3-Fold) |
+|-------|----------|----------|---------|---------------|----------------|
+| RandomForest | 0.8529 | 0.8626 | 0.8994 | 0.8827 | 0.8566 |
+| LightGBM | 0.8486 | 0.8592 | 0.9005 | 0.8858 | 0.8555 |
+| XGBoost | 0.8457 | 0.8559 | 0.8947 | 0.8777 | 0.8552 |
+| Logistic Regression | 0.7514 | 0.7748 | 0.7919 | 0.8085 | 0.7778 |
 1. Metric Explanation
 
 For a cybersecurity tool, standard "Accuracy" is insufficient. The following metrics were prioritized to ensure the model is fit for purpose:
