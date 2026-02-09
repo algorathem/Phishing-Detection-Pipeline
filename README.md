@@ -38,7 +38,7 @@ The machine learning pipeline is fully automated and integrates all stages from 
 
 ### Pipeline Execution
 
-To execute the complete pipeline, navigate to the project root directory and run the following command: ./run.sh
+To execute the complete pipeline, navigate to the project root directory and run the following command: ```./run.sh```
 
 Windows users should execute the script using Git Bash to ensure compatibility.
 
@@ -74,8 +74,10 @@ Upon successful execution, the pipeline produces the following outputs:
 
 - Trained models serialized in joblib format and stored in the models directory, ready for deployment or further analysis.
 
+## d. Description of logical steps/flow of the pipeline. 
+(add flowchart)
 
-## 2. Task 1: Key Findings from EDA
+## e. Overview of key findings from the EDA 
 
 Based on the analysis in `eda.ipynb`, the following insights guided the pipeline design:
 
@@ -83,17 +85,15 @@ Based on the analysis in `eda.ipynb`, the following insights guided the pipeline
 * **Redundancy:** High correlation was found between `NoOfURLRedirect` and `NoOfSelfRedirect`.
 * **HTML Anomalies:** Phishing sites frequently exhibited extreme values in `LineOfCode` and `LargestLineLength`, suggesting the use of obfuscated scripts.
 
----
+## f. Describe how the features in the dataset are processed (summarized in a table). 
 
-## 3. Task 2: Pipeline Design & Feature Engineering
-
-### Feature Engineering Decisions
+## g. Explanation of your choice of models for each machine learning task. 
 
 1. **Obfuscation Index:** A custom feature calculated as  to identify scripts designed to hide malicious payloads.
 2. **Domain Age Binning:** Continuous `DomainAgeMonths` was binned into an `AgeCategory` to capture the non-linear risk spikes identified in EDA.
 3. **Total Redirects:** Combined `NoOfURLRedirect` and `NoOfSelfRedirect` into a single feature to reduce dimensionality and noise.
 
-### Model Selection & Evaluation
+## h. Evaluation of the models developed. Any metrics used in the evaluation should also be explained. 
 
 Four models were selected to compare linear and ensemble-based approaches:
 
@@ -104,26 +104,6 @@ Four models were selected to compare linear and ensemble-based approaches:
 | **LightGBM** | 0.85 | 0.86 | Optimized for speed and low-latency. |
 | **Logistic Regression** | 0.75 | 0.77 | Baseline; proved data is non-linear. |
 
----
-
-## 4. Deployment Considerations
+## Other considerations for deploying the models developed. 
 
 For a real-time browser extension, **LightGBM** or **XGBoost** are recommended due to their high F1-scores and efficient inference times. While **Logistic Regression** is slightly less accurate, its minimal memory footprint makes it a viable candidate for extremely resource-constrained environments.
-
----
-
-## 5. Instructions to Run
-
-```bash
-bash run.sh
-
-```
-
----
-
-### Final Submission Checklist
-
-* [ ] `run.sh` is in the root and executable.
-* [ ] `requirements.txt` includes `xgboost`, `lightgbm`, and `joblib`.
-* [ ] `results/model_performance_report.txt` is present.
-* [ ] `models/` folder contains your saved `.joblib` files.
