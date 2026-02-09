@@ -52,25 +52,25 @@ During execution, the script automatically:
 
 ### Pipeline Customization
 
-The pipeline is modular and can be customized by editing files located in the src directory.
+The pipeline is modular and can be customized by editing files located in the ```src``` directory.
 
 - Model Hyperparameters
 
-Model hyperparameters are defined in src/model_trainer.py. Parameters such as the number of estimators, maximum tree depth, and learning rate can be adjusted to explore different model configurations.
+Model hyperparameters are defined in ```src/model_trainer.py```. Parameters such as the number of estimators, maximum tree depth, and learning rate can be adjusted to explore different model configurations.
 
 - Feature Engineering
 
-Feature construction logic is implemented in src/feature_engineering.py. This file may be modified to change how engineered features, including ObfuscationIndex and AgeCategory, are computed.
+Feature construction logic is implemented in ```src/feature_engineering.py```. This file may be modified to change how engineered features, including ObfuscationIndex and AgeCategory, are computed.
 
 - Data Partitioning
 
-The data splitting strategy is controlled in src/main.py. Users may modify the test set proportion or enable stratified sampling to control class distribution during training and evaluation.
+The data splitting strategy is controlled in ```src/main.py```. Users may modify the test set proportion or enable stratified sampling to control class distribution during training and evaluation.
 
 ### Output Artifacts
 
 Upon successful execution, the pipeline produces the following outputs:
 
-- A model performance report saved in results/model_performance_report.txt, including confusion matrices, AUC scores, and feature importance rankings.
+- A model performance report saved in ```results/model_performance_report.txt```, including confusion matrices, AUC scores, and feature importance rankings.
 
 - Trained models serialized in joblib format and stored in the models directory, ready for deployment or further analysis.
 
