@@ -62,6 +62,6 @@ def engineer_features(df):
     logging.info("--- Engineered Feature Preview ---")
     logging.info(f"\n{df[final_cols].head().to_string()}")
     
-    # Optional: Log the distribution of your new AgeCategory
+    # Log the distribution for the new AgeCategory
     logging.info(f"Age Category Distribution:\n{df['AgeCategory'].value_counts().sort_index()}")
     return df[final_cols]
