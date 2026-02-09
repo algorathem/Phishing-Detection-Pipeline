@@ -77,39 +77,29 @@ Upon successful execution, the pipeline produces the following outputs:
 ## d. Description of logical steps/flow of the pipeline. 
 Step 1: Data Ingestion & Cleaning (data_loader.py)
 
-    Establishes a connection to the phishing.db SQLite database.
-
-    Loads raw data into a Pandas DataFrame.
-
-    Cleaning: Handles missing values via imputation and drops the redundant Unnamed: 0 index column to prevent the model from generalizing on irrelevant row order data.
+* Establishes a connection to the phishing.db SQLite database.
+* Loads raw data into a Pandas DataFrame.
+* Cleaning: Handles missing values via imputation and drops the redundant Unnamed: 0 index column to prevent the model from generalizing on irrelevant row order data.
 
 Step 2: Feature Engineering (feature_engineering.py)
-
-    Risk Categorization: Maps raw DomainAgeMonths into an AgeCategory (0–3) to capture the non-linear risk spikes (0-12 months and 35-60 months) found during bivariate analysis.
-
-    Technical Heuristics: Calculates an ObfuscationIndex (ratio of LargestLineLength to LineOfCode) to identify "packed" payloads where malicious logic is hidden in single, oversized lines.
-
-    Encoding: Transforms categorical industry and hosting data into numerical formats using LabelEncoder for compatibility with ensemble algorithms.
+* Maps raw DomainAgeMonths into an AgeCategory (0–3) to capture the non-linear risk spikes (0-12 months and 35-60 months) found during bivariate analysis.
+* Calculates an ObfuscationIndex (ratio of LargestLineLength to LineOfCode) to identify "packed" payloads where malicious logic is hidden in single, oversized lines.
+* Transforms categorical industry and hosting data into numerical formats using LabelEncoder for compatibility with ensemble algorithms.
 
 Step 3: Data Preparation & Partitioning (main.py)
 
-    Orchestration: Acts as the central hub, coordinating the flow of data between scripts.
-
-    Stratified Split: Executes a Stratified 80/20 Train-Test Split using stratify=y. This ensures both sets maintain the exact same ratio of phishing-to-legitimate samples, preventing evaluation bias.
-
-    Pipeline Scaling: Implements a StandardScaler specifically for the Logistic Regression pipeline to ensure mathematical convergence.
+* Acts as the central hub, coordinating the flow of data between scripts.
+* Executes a Stratified 80/20 Train-Test Split using stratify=y. This ensures both sets maintain the exact same ratio of phishing-to-legitimate samples, preventing evaluation bias.
+* Implements a StandardScaler specifically for the Logistic Regression pipeline to ensure mathematical convergence.
 
 Step 4: Training & Evaluation (model_trainer.py)
-
-    Executes a parallel training loop across four algorithms: RandomForest, XGBoost, LightGBM, and Logistic Regression.
-
-    Diagnostics: Generates a Confusion Matrix to monitor False Positives (critical for user experience) and calculates AUC-ROC and Average Precision to measure model separation power.
+* Executes a parallel training loop across four algorithms: RandomForest, XGBoost, LightGBM, and Logistic Regression.
+* Diagnostics: Generates a Confusion Matrix to monitor False Positives (critical for user experience) and calculates AUC-ROC and Average Precision to measure model separation power.
 
 Step 5: Serialization & Audit
+* Persists the trained models as .joblib files in the /models directory for future deployment.
+* Outputs a comprehensive model_performance_report.txt in the /results folder, documenting the final audit trail for project review.
 
-    Persists the trained models as .joblib files in the /models directory for future deployment.
-
-    Outputs a comprehensive model_performance_report.txt in the /results folder, documenting the final audit trail for project review.
 ## e. Key Findings from EDA
 
 1. There was an extra column (Unnamed: 0) in the dataset which contained the row indices. This had to be dropped to prevent generalisation on irrelevant data.
@@ -167,13 +157,12 @@ Final Selection Strategy
 
 While all four models are trained, the pipeline evaluates them primarily on F1-Score and AUC-ROC.
 
-    F1-Score is prioritized because in a cybersecurity context, we must balance catching as many threats as possible (Recall) while avoiding "False Alarms" that disrupt the user's browsing experience (Precision).
-
-    AUC-ROC ensures the model maintains strong "Separation Power" even if the threshold for blocking a site is adjusted for higher security or higher user convenience.
+F1-Score is prioritized because in a cybersecurity context, we must balance catching as many threats as possible (Recall) while avoiding "False Alarms" that disrupt the user's browsing experience (Precision).
+AUC-ROC ensures the model maintains strong "Separation Power" even if the threshold for blocking a site is adjusted for higher security or higher user convenience.
 
 ## h. Evaluation of the models developed. Any metrics used in the evaluation should also be explained. 
 
-Four models were selected to compare linear and ensemble-based approaches:
+The following table summarizes the performance of the four models trained in the pipeline. All models were evaluated on a held-out test set (20%) using a stratified split to ensure class balance.
 
 | Model | Accuracy | F1-Score | Suitability |
 | --- | --- | --- | --- |
@@ -181,6 +170,32 @@ Four models were selected to compare linear and ensemble-based approaches:
 | **XGBoost** | 0.85 | 0.86 | Highly efficient and accurate. |
 | **LightGBM** | 0.85 | 0.86 | Optimized for speed and low-latency. |
 | **Logistic Regression** | 0.75 | 0.77 | Baseline; proved data is non-linear. |
+
+1. Explanation of Evaluation Metrics
+
+To ensure the model is suitable for a real-time browser extension, the following metrics were used to determine reliability:
+
+    F1-Score: The harmonic mean of Precision and Recall. In phishing detection, this is our primary metric because it balances the cost of "False Alarms" (Legit Blocked) against "Missed Threats" (Phishing Caught).
+
+    AUC-ROC (Separation Power): Measures the model's ability to distinguish between classes. A score near 0.90 indicates that the model has a 90% chance of correctly distinguishing a phishing site from a legitimate one regardless of the decision threshold.
+
+    Average Precision (Avg Precision): Summarizes the Precision-Recall curve. This is especially useful for cybersecurity contexts as it shows how well the model handles the positive class (phishing) specifically.
+
+    3-Fold CV F1: Cross-Validation ensures that the model's performance is stable across different subsets of the data and not a result of "overfitting" to a specific training sample.
+
+    Confusion Matrix: Provides the raw count of errors.
+
+        False Positives (FP): Legitimate sites incorrectly blocked (User friction).
+
+        False Negatives (FN): Phishing sites that bypassed the filter (Security risk).
+
+2. Key Findings & Model Selection
+
+    Top Performer: RandomForest achieved the highest F1-score (0.8626) and Overall Accuracy. Its resilience to outliers (like the long-line script anomalies) makes it the most robust choice for deployment.
+
+    Feature Influence: LineOfCode and NoOfExternalRef consistently appeared as the most significant features across all top-tier models. Our engineered ObfuscationIndex also appeared in the top 5 for RandomForest and XGBoost, validating its predictive power.
+
+    Baseline Comparison: The ensemble models (RF, XGB, LGBM) significantly outperformed the Logistic Regression baseline by ~10% in F1-score, proving that the relationship between web features and phishing risk is non-linear and requires complex tree-based modeling.
 
 ## i. Other considerations for deploying the models developed. 
 
