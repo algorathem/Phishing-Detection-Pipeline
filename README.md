@@ -8,29 +8,30 @@ Leck Kye-Cin, kleck001@e.ntu.edu.sg
 
 ## b. Overview of the submitted folder and the folder structure.
 
+```text
 aiip8-LECK-KYE-CIN-007Z/
-|-- data/
-|   |-- phishing.db           
-|-- models/
-|   |-- randomforest.joblib   
-|   |-- xgboost.joblib
-|   |-- lightgbm.joblib
-|   `-- logisticregression.joblib
-|-- results/
-|   `-- model_performance_report.txt  
-|-- src/
-|   |-- main.py
-|   |-- data_loader.py
-|   |-- feature_engineering.py
-|   `-- model_trainer.py
-|-- .github/
-|   `-- workflows/
-|       `-- github-actions.yml
-|-- .gitignore
-|-- eda.ipynb
-|-- requirements.txt
-|-- run.sh
-`-- README.md
+├── data/
+│   └── phishing.db            # Raw SQLite database containing web features
+├── models/                    # Serialized model artifacts (.joblib)
+│   ├── randomforest.joblib
+│   ├── xgboost.joblib
+│   ├── lightgbm.joblib
+│   └── logisticregression.joblib
+├── results/                   # Pipeline outputs and performance logs
+│   └── model_performance_report.txt
+├── src/                       # Source code directory
+│   ├── main.py                # Pipeline entry point
+│   ├── data_loader.py         # SQLite ingestion and cleaning
+│   ├── feature_engineering.py  # Feature creation and transformation
+│   └── model_trainer.py       # Model training and diagnostic evaluation
+├── .github/
+│   └── workflows/
+│       └── github-actions.yml # GitHub Actions CI/CD configuration
+├── .gitignore                 # Files excluded from version control
+├── eda.ipynb                  # Exploratory Data Analysis notebook
+├── requirements.txt           # Python dependency list
+├── run.sh                     # Bash script for one-click execution
+└── README.md                  # Project documentation
 
 ---
 
@@ -51,7 +52,7 @@ To customize the pipeline, you can modify the following files in the src/ direct
 
 After execution, verify the results in the following locations:
 
-    Performance Audit: results/model_performance_report.txt (includes Confusion Matrix, AUC, and Top Features).
+    Evaluation Metrics: results/model_performance_report.txt (includes Confusion Matrix, AUC, and Top Features).
 
     Model Artifacts: models/*.joblib (serialized models ready for deployment).
 
