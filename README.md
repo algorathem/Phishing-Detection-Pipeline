@@ -77,15 +77,35 @@ Upon successful execution, the pipeline produces the following outputs:
 ## d. Description of logical steps/flow of the pipeline. 
 (add flowchart)
 
-## e. Overview of key findings from the EDA 
+## e. Key Findings from EDA & Feature Engineering Rationale
 
-Based on the analysis in `eda.ipynb`, the following insights guided the pipeline design:
+The feature engineering strategy was driven by statistical insights discovered during the Exploratory Data Analysis (EDA) phase (documented in `eda.ipynb`). 
 
-* **Aged Domain Risk:** A bimodal distribution was discovered where domains aged **0-12 months** and **35-60 months** showed higher phishing frequencies.
-* **Redundancy:** High correlation was found between `NoOfURLRedirect` and `NoOfSelfRedirect`.
-* **HTML Anomalies:** Phishing sites frequently exhibited extreme values in `LineOfCode` and `LargestLineLength`, suggesting the use of obfuscated scripts.
+* **Bimodal Risk Spikes**: Analysis of domain age revealed high phishing density at **0–12 months** and a secondary "hijack" spike at **35–60 months**. 
+    * **Choice:** Implemented **`AgeCategory` binning**. Linear models often fail to capture "risk pockets"; binning forces the model to treat these specific age ranges as high-risk "danger zones."
+* **Obfuscated Code Patterns**: Malicious sites frequently contain extremely long, encoded strings (Base64/Hex) within relatively short files to bypass signature-based scanners.
+    * **Choice:** Created the **`ObfuscationIndex`**, a ratio of `LargestLineLength` to `LineOfCode`. This identifies "packed" payloads where malicious logic is hidden in single, oversized lines.
+* **Feature Redundancy**: Multivariate heatmaps revealed high correlation between `NoOfURLRedirect` and `NoOfSelfRedirect`.
+    * **Choice:** Aggregated these into **`TotalRedirects`**. This reduces feature noise and prevents multi-collinearity issues, particularly helping the stability of the Logistic Regression baseline.
 
-## f. Describe how the features in the dataset are processed (summarized in a table). 
+## f. Feature Processing Summary
+
+The table below describes the final feature set utilized by the pipeline and the specific transformations applied.
+
+| Feature Name | Type | Processing / Transformation | Purpose |
+| :--- | :--- | :--- | :--- |
+| **LineOfCode** | Numerical | Raw Count | Baseline measure of site complexity. |
+| **NoOfiFrame** | Numerical | Raw Count | Identification of hidden/embedded malicious frames. |
+| **NoOfImage** | Numerical | Raw Count | Measures visual "thinness" common in phishing sites. |
+| **NoOfExternalRef**| Numerical | Raw Count | Detection of cross-site resource loading. |
+| **Robots** | Binary | Boolean Flag | Presence of `robots.txt` (indicator of site maturity). |
+| **IsResponsive** | Binary | Boolean Flag | Assessment of mobile-friendly layout/CSS maturity. |
+| **DomainAgeMonths**| Numerical | Raw Count | Quantitative measure of domain longevity. |
+| **ObfuscationIndex**| Engineered | `LargestLineLength / (LineOfCode + 1)` | Identifies encoded/packed malicious scripts. |
+| **AgeCategory** | Categorical| Binned: 0 (New) to 3 (Old) | Captures non-linear risk spikes identified in EDA. |
+| **TotalRedirects** | Numerical | `Sum(URLRedirects, SelfRedirects)` | Measures anomalous browser navigation patterns. |
+| **Industry_Enc** | Categorical| Label Encoding | Numerical representation of the target industry. |
+| **Hosting_Enc** | Categorical| Label Encoding | Numerical representation of the hosting provider. |
 
 ## g. Explanation of your choice of models for each machine learning task. 
 
