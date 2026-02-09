@@ -4,8 +4,6 @@
 
 Leck Kye-Cin, kleck001@e.ntu.edu.sg
 
----
-
 ## b. Overview of the submitted folder and the folder structure.
 
 ```text
@@ -22,7 +20,7 @@ aiip8-LECK-KYE-CIN-007Z/
 ├── src/                       # Source code directory
 │   ├── main.py                # Pipeline entry point
 │   ├── data_loader.py         # SQLite ingestion and cleaning
-│   ├── feature_engineering.py  # Feature creation and transformation
+│   ├── feature_engineering.py # Feature creation and transformation
 │   └── model_trainer.py       # Model training and diagnostic evaluation
 ├── .github/
 │   └── workflows/
@@ -32,8 +30,7 @@ aiip8-LECK-KYE-CIN-007Z/
 ├── requirements.txt           # Python dependency list
 ├── run.sh                     # Bash script for one-click execution
 └── README.md                  # Project documentation
-
----
+```
 
 ## c. Instructions for executing the pipeline and modifying any parameters. 
 
