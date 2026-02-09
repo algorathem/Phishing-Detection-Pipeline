@@ -75,18 +75,47 @@ Upon successful execution, the pipeline produces the following outputs:
 - Trained models serialized in joblib format and stored in the models directory, ready for deployment or further analysis.
 
 ## d. Description of logical steps/flow of the pipeline. 
-(add flowchart)
+Step 1: Data Ingestion & Cleaning (data_loader.py)
 
-## e. Key Findings from EDA & Feature Engineering Rationale
+    Establishes a connection to the phishing.db SQLite database.
 
-The feature engineering strategy was driven by statistical insights discovered during the Exploratory Data Analysis (EDA) phase (documented in `eda.ipynb`). 
+    Loads raw data into a Pandas DataFrame.
 
-* **Bimodal Risk Spikes**: Analysis of domain age revealed high phishing density at **0–12 months** and a secondary "hijack" spike at **35–60 months**. 
-    * **Choice:** Implemented **`AgeCategory` binning**. Linear models often fail to capture "risk pockets"; binning forces the model to treat these specific age ranges as high-risk "danger zones."
-* **Obfuscated Code Patterns**: Malicious sites frequently contain extremely long, encoded strings (Base64/Hex) within relatively short files to bypass signature-based scanners.
-    * **Choice:** Created the **`ObfuscationIndex`**, a ratio of `LargestLineLength` to `LineOfCode`. This identifies "packed" payloads where malicious logic is hidden in single, oversized lines.
-* **Feature Redundancy**: Multivariate heatmaps revealed high correlation between `NoOfURLRedirect` and `NoOfSelfRedirect`.
-    * **Choice:** Aggregated these into **`TotalRedirects`**. This reduces feature noise and prevents multi-collinearity issues, particularly helping the stability of the Logistic Regression baseline.
+    Cleaning: Handles missing values via imputation and drops the redundant Unnamed: 0 index column to prevent the model from generalizing on irrelevant row order data.
+
+Step 2: Feature Engineering (feature_engineering.py)
+
+    Risk Categorization: Maps raw DomainAgeMonths into an AgeCategory (0–3) to capture the non-linear risk spikes (0-12 months and 35-60 months) found during bivariate analysis.
+
+    Technical Heuristics: Calculates an ObfuscationIndex (ratio of LargestLineLength to LineOfCode) to identify "packed" payloads where malicious logic is hidden in single, oversized lines.
+
+    Encoding: Transforms categorical industry and hosting data into numerical formats using LabelEncoder for compatibility with ensemble algorithms.
+
+Step 3: Data Preparation & Partitioning (main.py)
+
+    Orchestration: Acts as the central hub, coordinating the flow of data between scripts.
+
+    Stratified Split: Executes a Stratified 80/20 Train-Test Split using stratify=y. This ensures both sets maintain the exact same ratio of phishing-to-legitimate samples, preventing evaluation bias.
+
+    Pipeline Scaling: Implements a StandardScaler specifically for the Logistic Regression pipeline to ensure mathematical convergence.
+
+Step 4: Training & Evaluation (model_trainer.py)
+
+    Executes a parallel training loop across four algorithms: RandomForest, XGBoost, LightGBM, and Logistic Regression.
+
+    Diagnostics: Generates a Confusion Matrix to monitor False Positives (critical for user experience) and calculates AUC-ROC and Average Precision to measure model separation power.
+
+Step 5: Serialization & Audit
+
+    Persists the trained models as .joblib files in the /models directory for future deployment.
+
+    Outputs a comprehensive model_performance_report.txt in the /results folder, documenting the final audit trail for project review.
+## e. Key Findings from EDA
+
+1. There was an extra column (Unnamed: 0) in the dataset which contained the row indices. This had to be dropped to prevent generalisation on irrelevant data.
+2. While there was a high probablity of phishing for newer domains, further bivariate analysis revealed that there was a secondary spike clustered around the mid-range, which could represent aged domains that have been purchased or hijacked for phishing campaigns. Binning was chosen over raw numerical input for the model to better capture this clustered, non-linear relationship.
+3. There were outliers like long lines, which indicated potential script packing. Created the ObfuscationIndex, a ratio of LargestLineLength to LineOfCode. This identifies "packed" payloads where malicious logic is hidden in single, oversized lines to evade traditional scanners.
+4. Multivariate heatmaps revealed high correlation between NoOfURLRedirect and NoOfSelfRedirect. Aggregated these into TotalRedirects. This reduces feature noise and prevents multi-collinearity issues, helping the stability of the model.
 
 ## f. Feature Processing Summary
 
@@ -109,9 +138,38 @@ The table below describes the final feature set utilized by the pipeline and the
 
 ## g. Explanation of your choice of models for each machine learning task. 
 
-1. **Obfuscation Index:** A custom feature calculated as  to identify scripts designed to hide malicious payloads.
-2. **Domain Age Binning:** Continuous `DomainAgeMonths` was binned into an `AgeCategory` to capture the non-linear risk spikes identified in EDA.
-3. **Total Redirects:** Combined `NoOfURLRedirect` and `NoOfSelfRedirect` into a single feature to reduce dimensionality and noise.
+The pipeline implements a multi-model ensemble approach to identify the most robust classifier for real-time phishing detection. Each model was selected to address specific challenges identified during EDA.
+1. Random Forest Classifier
+
+    Rationale: As a bagging ensemble method, Random Forest is highly resilient to outliers, such as the "long line" script anomalies identified in the dataset.
+
+    Strength: It excels at capturing complex interactions between features like AgeCategory and ObfuscationIndex without requiring extensive feature scaling.
+
+2. XGBoost (Extreme Gradient Boosting)
+
+    Rationale: XGBoost was chosen for its superior handling of imbalanced datasets and its ability to optimize for specific loss functions (LogLoss).
+
+    Strength: Its built-in regularization helps prevent overfitting on high-cardinality features like Industry_Enc, ensuring the model generalizes well to new, unseen URLs.
+
+3. LightGBM (Light Gradient Boosting Machine)
+
+    Rationale: LightGBM is optimized for speed and low memory usage, which is a critical requirement for a browser extension intended to run on end-user machines.
+
+    Strength: Its leaf-wise growth strategy often yields higher accuracy on tabular data compared to traditional depth-wise trees.
+
+4. Logistic Regression (Baseline)
+
+    Rationale: A simple linear model was included to serve as a performance baseline.
+
+    Strength: It provides high interpretability. By using a StandardScaler in the pipeline, we can analyze the model coefficients to verify that features like TotalRedirects are positively correlated with phishing risk as expected.
+
+Final Selection Strategy
+
+While all four models are trained, the pipeline evaluates them primarily on F1-Score and AUC-ROC.
+
+    F1-Score is prioritized because in a cybersecurity context, we must balance catching as many threats as possible (Recall) while avoiding "False Alarms" that disrupt the user's browsing experience (Precision).
+
+    AUC-ROC ensures the model maintains strong "Separation Power" even if the threshold for blocking a site is adjusted for higher security or higher user convenience.
 
 ## h. Evaluation of the models developed. Any metrics used in the evaluation should also be explained. 
 
@@ -124,6 +182,6 @@ Four models were selected to compare linear and ensemble-based approaches:
 | **LightGBM** | 0.85 | 0.86 | Optimized for speed and low-latency. |
 | **Logistic Regression** | 0.75 | 0.77 | Baseline; proved data is non-linear. |
 
-## Other considerations for deploying the models developed. 
+## i. Other considerations for deploying the models developed. 
 
-For a real-time browser extension, **LightGBM** or **XGBoost** are recommended due to their high F1-scores and efficient inference times. While **Logistic Regression** is slightly less accurate, its minimal memory footprint makes it a viable candidate for extremely resource-constrained environments.
+For a real-time browser extension, LightGBM or *XGBoost are recommended due to their high F1-scores and efficient inference times. While *Logistic Regression is slightly less accurate, its minimal memory footprint makes it a viable candidate for extremely resource-constrained environments.
