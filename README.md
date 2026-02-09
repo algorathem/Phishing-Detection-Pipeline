@@ -34,24 +34,45 @@ aiip8-LECK-KYE-CIN-007Z/
 
 ## c. Instructions for executing the pipeline and modifying any parameters. 
 
-The entire machine learning pipeline—from data ingestion to model evaluation—is automated via a shell script.
-To run the end-to-end pipeline, navigate to the project root and execute: ```./run.sh```.
+The machine learning pipeline is fully automated and integrates all stages from data ingestion and feature engineering to model training and evaluation. Execution is managed through a single shell script to ensure reproducibility and ease of use.
 
-Note: On Windows, use Git Bash. This script will automatically handle virtual environment creation, dependency installation, and pipeline execution.
+### Pipeline Execution
 
-To customize the pipeline, you can modify the following files in the src/ directory:
+To execute the complete pipeline, navigate to the project root directory and run the following command: ./run.sh
 
-    Model Hyperparameters: Edit src/model_trainer.py. You can adjust settings like n_estimators, max_depth, or learning_rate within the models dictionary.
+Windows users should execute the script using Git Bash to ensure compatibility.
 
-    Feature Logic: Edit src/feature_engineering.py to change how features like ObfuscationIndex or AgeCategory are calculated.
+During execution, the script automatically:
 
-    Data Split: Edit src/main.py to change the test_size or toggle the stratify setting in train_test_split.
+- Creates and activates a virtual environment
 
-After execution, verify the results in the following locations:
+- Installs all required dependencies
 
-    Evaluation Metrics: results/model_performance_report.txt (includes Confusion Matrix, AUC, and Top Features).
+- Runs the complete machine learning workflow without requiring further user input
 
-    Model Artifacts: models/*.joblib (serialized models ready for deployment).
+### Pipeline Customization
+
+The pipeline is modular and can be customized by editing files located in the src directory.
+
+- Model Hyperparameters
+
+Model hyperparameters are defined in src/model_trainer.py. Parameters such as the number of estimators, maximum tree depth, and learning rate can be adjusted to explore different model configurations.
+
+- Feature Engineering
+
+Feature construction logic is implemented in src/feature_engineering.py. This file may be modified to change how engineered features, including ObfuscationIndex and AgeCategory, are computed.
+
+- Data Partitioning
+
+The data splitting strategy is controlled in src/main.py. Users may modify the test set proportion or enable stratified sampling to control class distribution during training and evaluation.
+
+### Output Artifacts
+
+Upon successful execution, the pipeline produces the following outputs:
+
+- A model performance report saved in results/model_performance_report.txt, including confusion matrices, AUC scores, and feature importance rankings.
+
+- Trained models serialized in joblib format and stored in the models directory, ready for deployment or further analysis.
 
 
 ## 2. Task 1: Key Findings from EDA
