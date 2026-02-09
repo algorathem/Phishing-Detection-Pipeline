@@ -161,36 +161,56 @@ F1-Score is prioritized because in a cybersecurity context, we must balance catc
 AUC-ROC ensures the model maintains strong "Separation Power" even if the threshold for blocking a site is adjusted for higher security or higher user convenience.
 
 ## h. Evaluation of the models developed. Any metrics used in the evaluation should also be explained. 
+The pipeline evaluates four distinct algorithms to identify the most robust classifier. All models were tested on a held-out 20% stratified split to ensure performance reflects the real-world distribution of phishing vs. legitimate sites.
+Model	Accuracy	F1-Score	AUC-ROC	Avg Precision	CV F1 (3-Fold)
+RandomForest	0.8529	0.8626	0.8994	0.8827	0.8566
+LightGBM	0.8486	0.8592	0.9005	0.8858	0.8555
+XGBoost	0.8457	0.8559	0.8947	0.8777	0.8552
+Logistic Regression	0.7514	0.7748	0.7919	0.8085	0.7778
+1. Metric Explanation
 
-The following table summarizes the performance of the four models trained in the pipeline. All models were evaluated on a held-out test set (20%) using a stratified split to ensure class balance.
+For a cybersecurity tool, standard "Accuracy" is insufficient. The following metrics were prioritized to ensure the model is fit for purpose:
 
-| Model | Accuracy | F1-Score | Suitability |
-| --- | --- | --- | --- |
-| **Random Forest** | 0.85 | 0.86 | Best at handling non-linear features. |
-| **XGBoost** | 0.85 | 0.86 | Highly efficient and accurate. |
-| **LightGBM** | 0.85 | 0.86 | Optimized for speed and low-latency. |
-| **Logistic Regression** | 0.75 | 0.77 | Baseline; proved data is non-linear. |
+    F1-Score (Primary Metric): This is the harmonic mean of Precision and Recall. In a browser extension context, we must balance the cost of a False Positive (blocking a legitimate site and causing user friction) against a False Negative (allowing a phishing site to steal credentials).
 
-1. Explanation of Evaluation Metrics
+    AUC-ROC: Measures the model's "Separation Power." A score of ~0.90 for the ensemble models indicates an excellent ability to distinguish between classes regardless of the probability threshold.
 
-To ensure the model is suitable for a real-time browser extension, the following metrics were used to determine reliability:
+    Average Precision (AP): This summarizes the Precision-Recall curve. Given that phishing datasets are often imbalanced, AP provides a better view of how the model performs on the "Positive" (Malicious) class specifically.
 
-* F1-Score: The harmonic mean of Precision and Recall. In phishing detection, this is our primary metric because it balances the cost of "False Alarms" (Legit Blocked) against "Missed Threats" (Phishing Caught).
-* AUC-ROC (Separation Power): Measures the model's ability to distinguish between classes. A score near 0.90 indicates that the model has a 90% chance of correctly distinguishing a phishing site from a legitimate one regardless of the decision threshold.
-* Average Precision (Avg Precision): Summarizes the Precision-Recall curve. This is especially useful for cybersecurity contexts as it shows how well the model handles the positive class (phishing) specifically.
-* 3-Fold CV F1: Cross-Validation ensures that the model's performance is stable across different subsets of the data and not a result of "overfitting" to a specific training sample.
-* Confusion Matrix: Provides the raw count of errors.
-- False Positives (FP): Legitimate sites incorrectly blocked (User friction).
-- False Negatives (FN): Phishing sites that bypassed the filter (Security risk).
+    3-Fold CV F1: Cross-Validation was used to confirm that the model generalizes well across different subsets of the data and is not merely "memorizing" the training set.
 
-2. Key Findings & Model Selection
+2. Model Performance Analysis
 
-    Top Performer: RandomForest achieved the highest F1-score (0.8626) and Overall Accuracy. Its resilience to outliers (like the long-line script anomalies) makes it the most robust choice for deployment.
-
-    Feature Influence: LineOfCode and NoOfExternalRef consistently appeared as the most significant features across all top-tier models. Our engineered ObfuscationIndex also appeared in the top 5 for RandomForest and XGBoost, validating its predictive power.
-
-    Baseline Comparison: The ensemble models (RF, XGB, LGBM) significantly outperformed the Logistic Regression baseline by ~10% in F1-score, proving that the relationship between web features and phishing risk is non-linear and requires complex tree-based modeling.
+The results show that the tree-based ensemble models (RF, LightGBM, XGBoost) outperformed the Logistic Regression baseline by approximately 10%. This confirms the EDA hypothesis that phishing indicators—particularly the relationship between Domain Age and Obfuscation Index—are non-linear and require more complex decision boundaries.
 
 ## i. Other considerations for deploying the models developed. 
+While performance metrics are critical, the following engineering factors must be considered for deploying the model as a real-time browser extension:
+1. Final Model Choice: RandomForest
 
-For a real-time browser extension, LightGBM or *XGBoost are recommended due to their high F1-scores and efficient inference times. While *Logistic Regression is slightly less accurate, its minimal memory footprint makes it a viable candidate for extremely resource-constrained environments.
+Despite the high speed of LightGBM, RandomForest is the recommended choice for initial deployment.
+
+    Outlier Resilience: Our EDA identified significant outliers in script length. Random Forest's bagging approach is inherently more robust to these anomalies than gradient boosting, which may over-fit to extreme "long line" values.
+
+    Stability: It achieved the highest F1-Score (0.8626) and the most consistent cross-validation results. In security, catching the threat accurately is the primary requirement.
+
+2. Real-Time Inference Latency
+
+A browser extension must not perceptibly delay page load times.
+
+    Computational Efficiency: Since the model only utilizes 12 features, the inference time for a single site remains in the millisecond range.
+
+    Resource Footprint: The serialized .joblib model is small enough to be bundled within a browser extension without significantly increasing the memory overhead of the host browser.
+
+3. Model Explainability (XAI)
+
+To maintain user trust, the extension should ideally explain why a site was blocked.
+
+    Feature Importance: Our pipeline tracks which features (e.g., ObfuscationIndex or NoOfExternalRef) contributed most to a block. This transparency helps technical users understand the risk profile of a flagged URL.
+
+4. Concept Drift & Retraining
+
+Phishing tactics evolve rapidly.
+
+    Monitoring: The pipeline is designed to be retrained as new labeled data becomes available via the phishing.db.
+
+    Feedback Loop: Future versions could include a "Report False Positive" button to collect new samples, which would be fed back into the Step 1: Data Ingestion phase to improve future model versions.
