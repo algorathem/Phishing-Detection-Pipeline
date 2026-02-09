@@ -1,19 +1,60 @@
 # AIIP 8 Technical Assessment: Phishing Detection Pipeline
 
-## 1. Project Overview
+## a. Full name (as in NRIC) and email address (stated in your application form).
 
-This project implements an end-to-end machine learning pipeline to detect phishing websites based on a dataset of hosting and HTML features. The solution includes a comprehensive Exploratory Data Analysis (EDA) and a modular Python pipeline that trains and evaluates four distinct models.
-
-### Repository Structure
-
-* `data/`: Contains `phishing.db` (SQLite database).
-* `src/`: Modular Python scripts (`data_loader.py`, `feature_engineering.py`, `model_trainer.py`, `main.py`).
-* `models/`: Saved `.joblib` model artifacts for deployment.
-* `results/`: Model performance reports and key findings.
-* `eda.ipynb`: Task 1 Exploratory Data Analysis.
-* `run.sh`: Bash script to execute the full pipeline.
+Leck Kye-Cin, kleck001@e.ntu.edu.sg
 
 ---
+
+## b. Overview of the submitted folder and the folder structure.
+
+aiip8-LECK-KYE-CIN-007Z/
+|-- data/
+|   |-- phishing.db           
+|-- models/
+|   |-- randomforest.joblib   
+|   |-- xgboost.joblib
+|   |-- lightgbm.joblib
+|   `-- logisticregression.joblib
+|-- results/
+|   `-- model_performance_report.txt  
+|-- src/
+|   |-- main.py
+|   |-- data_loader.py
+|   |-- feature_engineering.py
+|   `-- model_trainer.py
+|-- .github/
+|   `-- workflows/
+|       `-- github-actions.yml
+|-- .gitignore
+|-- eda.ipynb
+|-- requirements.txt
+|-- run.sh
+`-- README.md
+
+---
+
+## c. Instructions for executing the pipeline and modifying any parameters. 
+
+The entire machine learning pipeline—from data ingestion to model evaluation—is automated via a shell script.
+To run the end-to-end pipeline, navigate to the project root and execute: ```./run.sh```.
+
+Note: On Windows, use Git Bash. This script will automatically handle virtual environment creation, dependency installation, and pipeline execution.
+
+To customize the pipeline, you can modify the following files in the src/ directory:
+
+    Model Hyperparameters: Edit src/model_trainer.py. You can adjust settings like n_estimators, max_depth, or learning_rate within the models dictionary.
+
+    Feature Logic: Edit src/feature_engineering.py to change how features like ObfuscationIndex or AgeCategory are calculated.
+
+    Data Split: Edit src/main.py to change the test_size or toggle the stratify setting in train_test_split.
+
+After execution, verify the results in the following locations:
+
+    Performance Audit: results/model_performance_report.txt (includes Confusion Matrix, AUC, and Top Features).
+
+    Model Artifacts: models/*.joblib (serialized models ready for deployment).
+
 
 ## 2. Task 1: Key Findings from EDA
 
